@@ -1,76 +1,70 @@
-let radius = 25;
-let circleX, circleY;
-let speedX, speedY;
-let paddleW = 90;
-let paddleH = 20;
-let paddleY = 370;
-let gameOver = false;
-let restartButton;
+let items = [];
+let held = null;
 
 function setup() {
   createCanvas(400, 400);
   textAlign(CENTER, CENTER);
-  textSize(32);
-  resetBall();
-}
 
-function resetBall() {
-  circleX = width / 2;
-  circleY = height / 2;
-  speedX = random(-1, 1) * random(3, 6);
-  speedY = 4;
-}
-
-function restartGame() {
-  gameOver = false;
-  resetBall();
+  items.push(new Item(60, 60, 50, "camera"));
+  items.push(new Item(60, 140, 40, "monchichi"));
+  items.push(new Item(60, 220, 60, "blanket"));
 }
 
 function draw() {
-  background('rgb(255 255 255)');
+  background('white');
 
-  if (gameOver) {
-    fill(255, 0, 0);
-    text("Try Again lol", width / 2, height / 2);
-    return;
+  fill(180, 120, 80);
+  rect(150, 100, 220, 200);
+
+  for (let it of items) {
+    it.show();
+  }
+}
+
+function mousePressed() {
+  for (let it of items) {
+    if (it.isTouching(mouseX, mouseY)) {
+      held = it;
+    }
+  }
+}
+
+function mouseDragged() {
+  if (held) {
+    held.x = mouseX;
+    held.y = mouseY;
+  }
+}
+
+function mouseReleased() {
+  held = null;
+}
+
+class Item {
+  constructor(x, y, size, name) {
+    this.x = x;
+    this.y = y;
+    this.size = size;
+    this.name = name;
   }
 
-  circleX += speedX;
-  circleY += speedY;
-
-  if (circleX - radius < 0 || circleX + radius > width) {
-    speedX *= -1;
+  show() {
+    if (this.isInSuitcase()) {
+      fill("rgb(102 156 53)");
+    }else{
+    fill(255);
+    }
+    circle(this.x, this.y, this.size);
+    fill('rgb(255 218 216)');
+    text(this.name, this.x, this.y);
   }
 
-  // bounce off top wall
-  if (circleY - radius < 0) {
-    speedY *= -1;
+  isTouching(px, py) {
+    return dist(px, py, this.x, this.y) < this.size / 2;
   }
-
-  // paddle position, clamped so it stays fully on screen
-  let paddleX = constrain(mouseX, paddleW / 2, width - paddleW / 2);
-  let paddleTop = paddleY - paddleH / 2;
-
-  if (
-    speedY > 0 &&
-    circleY + radius >= paddleTop &&
-    circleY + radius <= paddleTop + speedY + 2 &&
-    circleX > paddleX - paddleW / 2 &&
-    circleX < paddleX + paddleW / 2
-  ) {
-    speedY *= -1;
-    let hitOffset = (circleX - paddleX) / (paddleW / 2);
-    speedX += hitOffset * 2;
+  isInSuitcase() {
+    if (150 < this.x && this.x < 370 && 100 < this.y && this.y < 300) {
+      return true;
+    }
   }
-
-  if (circleY - radius > height) {
-    gameOver = true;
-  }
-
-  fill('rgb(254 180 248)');
-  circle(circleX, circleY, radius * 2);
-
-  fill('rgb(0 0 0)');
-  rectMode(CENTER);
-  rect(paddleX, paddleY, paddleW, paddleH);
 }
