@@ -32,7 +32,7 @@ p{
   text-align: center;
 }
 
-a:hover{
+.page a:hover{
   background-color: rgb(63, 145, 91);
   font-family: 'Lucida Sans', 'Lucida Sans Regular', 'Lucida Grande', 'Lucida Sans Unicode', Geneva, Verdana, sans-serif;
 }
@@ -45,10 +45,10 @@ h2{
 ol{
   background-color: beige;
 }
-.page {
+.page{
   width: 700px;
   max-width: 100%;        
-  margin: auto;       
+  margin: auto;        
   min-height: 100vh;     
   padding: 20px;
   background-image: url("fibonacci.jpg");
@@ -73,3 +73,26 @@ ol{
   cursor: url("paw.png"), auto;
 }
 
+.intro {
+  height: 100vh;             
+  display: flex;             
+  flex-direction: column;    
+  justify-content: center;   
+  align-items: center;       
+}
+
+.airplane {
+  background-color: transparent;
+  width: 600px;             
+  max-width: 90vw;         
+  animation: flyAcross 14s;
+}
+
+@keyframes flyAcross {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(calc(100vw + 300px)); 
+  }
+}
