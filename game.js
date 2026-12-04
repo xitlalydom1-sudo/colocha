@@ -2,7 +2,7 @@ let items = [];
 let held = null;
 
 function setup() {
-  createCanvas(400, 400);
+  createCanvas(400, 400).parent("game");
   textAlign(CENTER, CENTER);
 
   items.push(new Item(60, 60, 50, "camera"));
