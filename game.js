@@ -8,10 +8,10 @@ let btnW = 190;
 let btnH = 45;
 
 let levels = [
-  { from: "Guatemala", to: "North Carolina", scale: 1.0 },
-  { from: "North Carolina", to: "Wisconsin", scale: 0.85 },
-  { from: "Wisconsin", to: "North Carolina", scale: 0.75 },
-  { from: "North Carolina", to: "California", scale: 0.65 }
+  { from: "Guatemala", to: "NC", scale: 1.0 },
+  { from: "NC", to: "Wisconsin", scale: 0.85 },
+  { from: "Wisconsin", to: "NC", scale: 0.75 },
+  { from: "NC", to: "California", scale: 0.65 }
 ];
 let level = 0;
 
@@ -179,7 +179,7 @@ function drawLeftBehind() {
   fill(120, 50, 40);
   textAlign(LEFT, TOP);
   textSize(26);
-  text("what you left behind in " + levels[level].from + "...", 40, 20);
+  text("what was left behind in " + levels[level].from + "...", 40, 20);
 
   textSize(14);
   textLeading(18);
