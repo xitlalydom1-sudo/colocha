@@ -7,6 +7,14 @@ let btnY = 430;
 let btnW = 190;
 let btnH = 45;
 
+let levels = [
+  { from: "Guatemala", to: "North Carolina", scale: 1.0 },
+  { from: "North Carolina", to: "Wisconsin", scale: 0.85 },
+  { from: "Wisconsin", to: "North Carolina", scale: 0.75 },
+  { from: "North Carolina", to: "California", scale: 0.65 }
+];
+let level = 0;
+
 let stories = {
   blanket: "my mother gave me a backyardigans blanket when I was little and it never left my side, it was one of the last memories I had of her",
   camera: "my mother loved taking pictures of me, sadly I had to leave a lot of them behind",
@@ -18,10 +26,10 @@ let stories = {
   tamales: "I haven't had authentic Guatemalan tamales in a while and they taste way better back in the motherland"
 };
 
-let packLeft = 385;
-let packRight = 740;
-let packTop = 200;
-let packBottom = 435;
+let reflection = "the end";
+
+let suitX, suitY, suitW, suitH;
+let packLeft, packRight, packTop, packBottom;
 
 async function setup() {
   createCanvas(760, 500).parent("game");
@@ -46,36 +54,112 @@ async function setup() {
   items.push(new Item(300, 200, 90, "gameboy", gameboyImg));
   items.push(new Item(90, 340, 110, "kakik", kakikImg));
   items.push(new Item(240, 340, 100, "tamales", tamalesImg));
+
+  startLevel();
+}
+
+function startLevel() {
+  let s = levels[level].scale;
+
+  suitW = 360 * s;
+  suitH = 420 * s;
+  suitX = 560 - suitW / 2;
+  suitY = 230 - suitH / 2;
+
+  packLeft = suitX + 5 * s;
+  packRight = suitX + 360 * s;
+  packTop = suitY + 180 * s;
+  packBottom = suitY + 415 * s;
+
+  for (let it of items) {
+    it.x = it.homeX;
+    it.y = it.homeY;
+  }
+
+  resizeCanvas(760, 500);
+  btnY = 430;
+  scene = "packing";
 }
 
 function draw() {
   if (scene === "packing") {
     background("pink");
-    image(suitcaseImg, 380, 20, 360, 420);
+    image(suitcaseImg, suitX, suitY, suitW, suitH);
+
+    push();
+    fill(120, 50, 40);
+    textSize(16);
+    textAlign(CENTER, CENTER);
+    text("leaving " + levels[level].from + " → " + levels[level].to, 560, 475);
+    pop();
+
     for (let it of items) {
-      it.show();
+      if (!it.gone) {
+        it.show();
+      }
     }
-    drawButton("let's go");
-  } else {
+    drawButton("let's go →");
+  } else if (scene === "leftBehind") {
     drawLeftBehind();
+  } else {
+    drawEnding();
   }
+}
+
+function drawEnding() {
+  resizeCanvas(760, 500);
+  background(250, 235, 215);
+
+  let carried = [];
+  for (let it of items) {
+    if (!it.gone && it.isInSuitcase()) {
+      carried.push(it);
+    }
+  }
+
+  push();
+  fill(120, 50, 40);
+  textAlign(CENTER, TOP);
+  textSize(28);
+  text("you made it to " + levels[levels.length - 1].to + ".", width / 2, 40);
+
+  textSize(16);
+  if (carried.length > 0) {
+    text("this is everything you carried the whole way:", width / 2, 95);
+    let x = width / 2 - (carried.length - 1) * 50;
+    for (let it of carried) {
+      imageMode(CENTER);
+      image(it.img, x, 170, 80, 80);
+      x += 100;
+    }
+  } else {
+    text("you arrived with nothing but yourself.", width / 2, 95);
+  }
+
+  textSize(18);
+  textStyle(ITALIC);
+  textLeading(26);
+  text(reflection, 80, 240, width - 160, 150);
+  pop();
+
+  btnY = 420;
+  drawButton("start over");
 }
 
 function drawButton(label) {
   push();
+  textSize(20);
+  textAlign(LEFT, CENTER);
   if (isOverButton()) {
-    fill(255, 230, 240);
+    fill(240, 117, 174);
   } else {
-    fill(255);
+    fill(120, 50, 40);
   }
-  stroke(180, 70, 60);
-  strokeWeight(3);
-  rect(btnX, btnY, btnW, btnH, 12);
   noStroke();
-  fill(180, 70, 60);
-  textSize(18);
-  textAlign(CENTER, CENTER);
-  text(label, btnX + btnW / 2, btnY + btnH / 2);
+  text(label, btnX, btnY + btnH / 2);
+  stroke(120, 50, 40);
+  strokeWeight(1);
+  line(btnX, btnY + btnH / 2 + 13, btnX + textWidth(label), btnY + btnH / 2 + 13);
   pop();
 }
 
@@ -84,7 +168,9 @@ function isOverButton() {
     mouseY > btnY && mouseY < btnY + btnH;
 }
 
-// replace your whole drawLeftBehind() function with this one
+function isLastLevel() {
+  return level === levels.length - 1;
+}
 
 function drawLeftBehind() {
   background(250, 235, 215);
@@ -93,7 +179,7 @@ function drawLeftBehind() {
   fill(120, 50, 40);
   textAlign(LEFT, TOP);
   textSize(26);
-  text("what you left behind...", 40, 20);
+  text("what you left behind in " + levels[level].from + "...", 40, 20);
 
   textSize(14);
   textLeading(18);
@@ -101,7 +187,7 @@ function drawLeftBehind() {
   let leftCount = 0;
 
   for (let it of items) {
-    if (!it.isInSuitcase()) {
+    if (!it.gone && !it.isInSuitcase()) {
       if (it.img) {
         imageMode(CENTER);
         image(it.img, 70, y + 22, 45, 45);
@@ -118,25 +204,58 @@ function drawLeftBehind() {
     }
   }
 
-  if (leftCount === 0) {
-    text("you somehow fit everything... must be nice lol", 40, 80);
+  let carried = [];
+  for (let it of items) {
+    if (!it.gone && it.isInSuitcase()) {
+      carried.push(it.name);
+    }
   }
+
+  if (leftCount === 0) {
+    if (carried.length === 0) {
+      text("there was nothing left to pack...", 40, 80);
+    } else if (level > 0) {
+      text("you didn't leave anything new behind this time...", 40, 80);
+    } else {
+      text("you somehow fit everything... must be nice lol", 40, 80);
+    }
+    y = 120;
+  }
+
   pop();
 
   if (height < y + 80) {
     resizeCanvas(width, y + 80);
   }
   btnY = height - 65;
-  drawButton("pack again");
+
+  if (isLastLevel()) {
+    drawButton("arrive →");
+  } else {
+    drawButton("next move →");
+  }
 }
 
 function mousePressed() {
-
   if (isOverButton()) {
     if (scene === "packing") {
       scene = "leftBehind";
+    } else if (scene === "leftBehind" && isLastLevel()) {
+      scene = "ending";
+    } else if (scene === "ending") {
+      for (let it of items) {
+        it.gone = false;
+      }
+      level = 0;
+      startLevel();
     } else {
-      window.location.reload();
+      for (let it of items) {
+        if (!it.isInSuitcase()) {
+          it.gone = true;
+        }
+      }
+      level += 1;
+      startLevel();
     }
     return;
   }
@@ -145,7 +264,7 @@ function mousePressed() {
   }
 
   for (let it of items) {
-    if (it.isTouching(mouseX, mouseY)) {
+    if (!it.gone && it.isTouching(mouseX, mouseY)) {
       held = it;
     }
   }
@@ -164,17 +283,20 @@ function mouseDragged() {
 
 function mouseReleased() {
   if (held) {
+    // dropped on the lid? hit the road dude hit the road
+    let onLid = held.x > suitX && held.x < suitX + suitW && held.y < packTop;
+
     // dropped on top of another item? send it back where it was hit the road dude hit the road
+    let onItem = false;
     for (let it of items) {
-      if (held.x > packLeft && held.x < packRight && held.y < packTop) {
-        held.x = held.startX;
-        held.y = held.startY;
+      if (it !== held && !it.gone && held.overlaps(it)) {
+        onItem = true;
       }
-      if (it !== held && held.overlaps(it)) {
-        held.x = held.startX;
-        held.y = held.startY;
-        break;
-      }
+    }
+
+    if (onLid || onItem) {
+      held.x = held.startX;
+      held.y = held.startY;
     }
   }
   held = null;
@@ -184,9 +306,12 @@ class Item {
   constructor(x, y, size, name, img) {
     this.x = x;
     this.y = y;
+    this.homeX = x;
+    this.homeY = y;
     this.size = size;
     this.name = name;
     this.img = img;
+    this.gone = false;
   }
 
   show() {
