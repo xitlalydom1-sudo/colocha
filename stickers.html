@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>sticker library</title>
+    <link rel="stylesheet" type="text/css" href="style.css">
+  </head>
+
+  <body class="main_body">
+    <a class="back" href="home.html">← back to my seat</a>
+
+    <div class="page">
+      <h1>sticker library</h1>
+      <p>a dump of every sticker, gif and little picture i've collected. take a look around.</p>
+
+      <h2>gifs</h2>
+      <div class="sticker-board">
+        <img cclass="sticker wide" src="kitty.gif" alt="kitty with headphones">
+        <img class="sticker wide" src="banner.gif" alt="banner gif">
+        <img class="sticker wide" src="blinkiesCafe-f1.gif" alt="blinkie">
+      </div>
+
+      <h2>stickers</h2>
+      <div class="sticker-board" id="stickers"></div>
+    </div>
+
+    <div class="monchichi">
+      <img src="monchichi.png" alt="Monchichi">
+    </div>
+
+    <script>
+      let board = document.getElementById("stickers");
+      for (let i = 1; i <= 15; i++) {
+        let img = document.createElement("img");
+        img.src = "sticker" + i + ".png";
+        img.alt = "sticker " + i;
+        img.className = "sticker";
+        img.style.rotate = (Math.random() * 16 - 8) + "deg";
+        board.appendChild(img);
+      }
+    </script>
+  </body>
+</html>

@@ -148,4 +148,31 @@ ol {
   align-items: center;     
   padding-top: 50px;        
 }
- 
+
+.sticker-board {
+  background-color: rgba(255, 253, 206, 0.7);
+  border-radius: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 20px;
+  padding: 20px;
+}
+
+.sticker {
+  width: 130px;
+  height: 130px;
+  object-fit: contain;
+  transition: transform 0.2s;
+}
+
+.sticker:hover {
+  transform: scale(1.4);
+  z-index: 5;
+}
+
+.wide {
+  width: auto;
+  height: 40px;
+}
