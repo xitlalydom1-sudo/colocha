@@ -17,7 +17,7 @@ let level = 0;
 
 let stories = {
   blanket: "my mother gave me a backyardigans blanket when I was little and it never left my side, it was one of the last memories I had of her",
-  camera: "my mother loved taking pictures of me, sadly I had to leave a lot of them behind",
+  camera: "my mother loved taking pictures, sadly we had to leave a lot of them behind",
   clothes: "I never liked sharing my dresses when I was little because I really liked them since my mom loved to dress me up, sadly I had to donate a lot of them",
   doll: "Guatemalan doll that my grandma gave me when we went to visit Tikal temple. Not sure what happened to it",
   friends: "Had to leave lots of friends who felt like family",
