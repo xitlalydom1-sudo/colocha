@@ -26,7 +26,7 @@ let stories = {
   tamales: "I haven't had authentic Guatemalan tamales in a while and they taste way better back in the motherland"
 };
 
-let reflection = "the end";
+let end = "the end";
 
 let suitX, suitY, suitW, suitH;
 let packLeft, packRight, packTop, packBottom;
@@ -139,7 +139,7 @@ function drawEnding() {
   textSize(18);
   textStyle(ITALIC);
   textLeading(26);
-  text(reflection, 80, 240, width - 160, 150);
+  text(end, 80, 240, width - 160, 150);
   pop();
 
   btnY = 420;
